@@ -599,8 +599,8 @@ class ForescoutCounteractConnector(BaseConnector):
         rule_id = param.get("rule_id")
         if rule_id:
             rule_id_list = []
-            for item in rule_id.split(","):
-                item = item.strip()
+            for raw_rule_id in rule_id.split(","):
+                item = raw_rule_id.strip()
                 if item:
                     rule_id_list.append(item)
                 else:
@@ -616,8 +616,8 @@ class ForescoutCounteractConnector(BaseConnector):
             if rule_id:
                 params += "&"
             prop_val_list = []
-            for item in prop_val.split(","):
-                item = item.strip()
+            for raw_property in prop_val.split(","):
+                item = raw_property.strip()
                 if item:
                     prop_val_list.append(item)
                 else:
