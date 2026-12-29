@@ -16,7 +16,6 @@ import re
 from defusedxml import ElementTree as DefusedElementTree
 from defusedxml.common import DefusedXmlException
 
-
 _MAC_ADDRESS_PATTERN = re.compile(
     r"(?:"
     r"[0-9A-Fa-f]{12}"
