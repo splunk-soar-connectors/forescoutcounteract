@@ -87,22 +87,37 @@ class ForescoutCounteractConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)
+                    ), None
 
                 parameter = int(parameter)
             except:
-                return action_result.set_status(phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, ERR_NON_NEG_INT_MSG.format(key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, ERR_NON_NEG_INT_MSG.format(key)
+                ), None
 
             if parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, ERR_POSITIVE_INTEGER_MSG.format(key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, ERR_POSITIVE_INTEGER_MSG.format(key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
     @staticmethod
-    def _build_host_transaction(transaction_type, host_key_name, host_key_value, property_name=None, property_value=None, create_host=None):
+    def _build_host_transaction(
+        transaction_type,
+        host_key_name,
+        host_key_value,
+        property_name=None,
+        property_value=None,
+        create_host=None,
+    ):
         root = ET.Element("FSAPI", TYPE="request", API_VERSION="1.0")
         transaction = ET.SubElement(root, "TRANSACTION", TYPE=transaction_type)
         if create_host is not None:
@@ -130,12 +145,26 @@ class ForescoutCounteractConnector(BaseConnector):
         code_element = response.find(".//CODE")
         message_element = response.find(".//MESSAGE")
         code = code_element.text if code_element is not None else None
-        message = message_element.text if message_element is not None else "DEX response did not include a message"
+        message = (
+            message_element.text
+            if message_element is not None
+            else "DEX response did not include a message"
+        )
 
         if not code:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "DEX response did not include a transaction status code"), (code, message))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "DEX response did not include a transaction status code"
+                ),
+                (code, message),
+            )
         if code.upper() != "OK":
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"DEX transaction failed ({code}): {message}"), (code, message))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"DEX transaction failed ({code}): {message}"
+                ),
+                (code, message),
+            )
         return RetVal(phantom.APP_SUCCESS, (code, message))
 
     def _process_empty_response(self, response, action_result):
@@ -143,7 +172,10 @@ class ForescoutCounteractConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, f"Status Code: {response.status_code}. Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status Code: {response.status_code}. Empty response and no information in the header",
+            ),
             None,
         )
 
@@ -175,7 +207,11 @@ class ForescoutCounteractConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {err}", None))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {err}", None
+                )
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
@@ -190,13 +226,22 @@ class ForescoutCounteractConnector(BaseConnector):
 
     def _process_xml_response(self, r, action_result):
         if len(r.content) > FS_MAX_XML_RESPONSE_BYTES:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "XML response exceeds the maximum allowed size"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "XML response exceeds the maximum allowed size"
+                ),
+                None,
+            )
         # Try an XML parse
         try:
             resp_xml = parse_xml_without_declarations(r.content)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse XML response. Error: {err}", None))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse XML response. Error: {err}", None
+                )
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
@@ -275,14 +320,22 @@ class ForescoutCounteractConnector(BaseConnector):
         body = {"username": config["web_username"], "password": config["web_password"]}
 
         try:
-            response = requests.post(url, headers=header, data=body, verify=config.get("verify_server_cert", True), timeout=FS_DEFAULT_TIMEOUT)
+            response = requests.post(
+                url,
+                headers=header,
+                data=body,
+                verify=config.get("verify_server_cert", True),
+                timeout=FS_DEFAULT_TIMEOUT,
+            )
             token = response.text
         except:
             return (phantom.APP_ERROR, "Could not retrieve JWT")
 
         return (phantom.APP_SUCCESS, token)
 
-    def _make_rest_call(self, module, endpoint, action_result, method="get", auth=None, headers=None, **kwargs):
+    def _make_rest_call(
+        self, module, endpoint, action_result, method="get", auth=None, headers=None, **kwargs
+    ):
         # **kwargs can be any additional parameters that requests.request accepts
 
         config = self.get_config()
@@ -292,7 +345,9 @@ class ForescoutCounteractConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         if module == "dex":
             status, msg = self._verify_dex_allowed(action_result)
@@ -300,7 +355,10 @@ class ForescoutCounteractConnector(BaseConnector):
             if phantom.is_fail(status):
                 return RetVal(action_result.set_status(phantom.APP_ERROR, msg), None)
 
-            auth = ("{}@{}".format(config["dex_username"], config["dex_account"]).encode("utf-8"), config["dex_password"])
+            auth = (
+                "{}@{}".format(config["dex_username"], config["dex_account"]).encode("utf-8"),
+                config["dex_password"],
+            )
             headers = {"Content-Type": "application/xml"}
 
         if module == "web":
@@ -324,20 +382,34 @@ class ForescoutCounteractConnector(BaseConnector):
         kwargs["stream"] = True
 
         try:
-            r = request_func(url, auth=auth, headers=headers, verify=config.get("verify_server_cert", True), **kwargs)
+            r = request_func(
+                url,
+                auth=auth,
+                headers=headers,
+                verify=config.get("verify_server_cert", True),
+                **kwargs,
+            )
         except requests.exceptions.InvalidSchema:
-            error_message = f"Error connecting to server. No connection adapters were found for {url}"
+            error_message = (
+                f"Error connecting to server. No connection adapters were found for {url}"
+            )
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except requests.exceptions.ConnectionError:
             error_message = f"Error connecting to server. Connection Refused from the Server for invalid URL {url}"
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {err}", resp_json))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {err}", resp_json
+                )
+            )
 
         content_type = r.headers.get("Content-Type", "").lower()
         should_bound_response = (
-            module == "dex" or "xml" in content_type or not any(media_type in content_type for media_type in ("json", "html"))
+            module == "dex"
+            or "xml" in content_type
+            or not any(media_type in content_type for media_type in ("json", "html"))
         )
         if should_bound_response:
             try:
@@ -346,7 +418,12 @@ class ForescoutCounteractConnector(BaseConnector):
                 return RetVal(action_result.set_status(phantom.APP_ERROR, str(e)), None)
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
-                return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error reading response. Details: {err}"), None)
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR, f"Error reading response. Details: {err}"
+                    ),
+                    None,
+                )
             r._content = content
             r._content_consumed = True
 
@@ -356,21 +433,29 @@ class ForescoutCounteractConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         config = self.get_config()
 
-        dex_credentials = config.get("dex_account") and config.get("dex_username") and config.get("dex_password")
+        dex_credentials = (
+            config.get("dex_account") and config.get("dex_username") and config.get("dex_password")
+        )
         web_credentials = config.get("web_username") and config.get("web_password")
 
         if not dex_credentials and not web_credentials:
             self.save_progress("Test Connectivity Failed")
-            return action_result.set_status(phantom.APP_ERROR, "The credential of DEX or Web API must be provided")
+            return action_result.set_status(
+                phantom.APP_ERROR, "The credential of DEX or Web API must be provided"
+            )
 
         if dex_credentials:
             # Test connectivity for DEX
-            self.save_progress(f"Connecting to endpoint {FS_DEX_HOST_ENDPOINT} to test DEX connectivity")
+            self.save_progress(
+                f"Connecting to endpoint {FS_DEX_HOST_ENDPOINT} to test DEX connectivity"
+            )
 
             data = self._build_host_transaction("update", "ip", config["device"], create_host=True)
 
             # make rest call
-            ret_val, response = self._make_rest_call("dex", FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post")
+            ret_val, response = self._make_rest_call(
+                "dex", FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post"
+            )
 
             if phantom.is_fail(ret_val):
                 self.save_progress("Test Connectivity for DEX Failed")
@@ -384,11 +469,15 @@ class ForescoutCounteractConnector(BaseConnector):
             # Return success
             self.save_progress("Test Connectivity for DEX Passed")
         else:
-            self.save_progress("Credentials for DEX not supplied. Skipping test connectivity for DEX")
+            self.save_progress(
+                "Credentials for DEX not supplied. Skipping test connectivity for DEX"
+            )
 
         if web_credentials:
             # Test connectivity for web
-            self.save_progress(f"Connecting to endpoint {FS_WEB_HOSTS} to test Web API connectivity")
+            self.save_progress(
+                f"Connecting to endpoint {FS_WEB_HOSTS} to test Web API connectivity"
+            )
 
             # make rest call
             ret_val, response = self._make_rest_call("web", FS_WEB_HOSTS, action_result)
@@ -400,7 +489,9 @@ class ForescoutCounteractConnector(BaseConnector):
             # Return success
             self.save_progress("Test Connectivity for web Passed")
         else:
-            self.save_progress("Credentials for web not supplied. Skipping test connectivity for web")
+            self.save_progress(
+                "Credentials for web not supplied. Skipping test connectivity for web"
+            )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -469,10 +560,15 @@ class ForescoutCounteractConnector(BaseConnector):
             url = f"{FS_WEB_HOSTS}/ip/{quote(host_ip, safe='')}"
         elif host_mac:
             if not is_valid_mac_address(host_mac):
-                return action_result.set_status(phantom.APP_ERROR, "host_mac must be a valid MAC address")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "host_mac must be a valid MAC address"
+                )
             url = f"{FS_WEB_HOSTS}/mac/{quote(host_mac, safe='')}"
         else:
-            return action_result.set_status(phantom.APP_ERROR, "One of the following need to be provided: host_id, host_ip, or host_mac")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "One of the following need to be provided: host_id, host_ip, or host_mac",
+            )
 
         # make rest call
         ret_val, response = self._make_rest_call("web", url, action_result)
@@ -508,7 +604,10 @@ class ForescoutCounteractConnector(BaseConnector):
                 if item:
                     rule_id_list.append(item)
                 else:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'rule_id' action parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide a valid value in 'rule_id' action parameter",
+                    )
             if rule_id_list:
                 params += "matchRuleId=" + ",".join(rule_id_list)
 
@@ -522,7 +621,10 @@ class ForescoutCounteractConnector(BaseConnector):
                 if item:
                     prop_val_list.append(item)
                 else:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'prop_val' action parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide a valid value in 'prop_val' action parameter",
+                    )
             if prop_val_list:
                 params += "&".join(prop_val_list)
 
@@ -558,19 +660,27 @@ class ForescoutCounteractConnector(BaseConnector):
         property_name = param["property_name"]
 
         if host_key_name not in {"ip", "mac"}:
-            return action_result.set_status(phantom.APP_ERROR, "Parameter 'host_key_name' must be 'ip' or 'mac'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Parameter 'host_key_name' must be 'ip' or 'mac'"
+            )
 
-        data = self._build_host_transaction("delete", host_key_name, host_key_value, property_name=property_name)
+        data = self._build_host_transaction(
+            "delete", host_key_name, host_key_value, property_name=property_name
+        )
 
         # make rest call
-        ret_val, response = self._make_rest_call("dex", FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post")
+        ret_val, response = self._make_rest_call(
+            "dex", FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
             # so just return from here
             return action_result.get_status()
 
-        ret_val, (response_code, response_message) = self._validate_dex_transaction(action_result, response)
+        ret_val, (response_code, response_message) = self._validate_dex_transaction(
+            action_result, response
+        )
 
         action_result.add_data(
             {
@@ -611,19 +721,30 @@ class ForescoutCounteractConnector(BaseConnector):
         create_host = str(param.get("create_host", True)).lower()
 
         if host_key_name not in {"ip", "mac"}:
-            return action_result.set_status(phantom.APP_ERROR, "Parameter 'host_key_name' must be 'ip' or 'mac'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Parameter 'host_key_name' must be 'ip' or 'mac'"
+            )
 
         data = self._build_host_transaction(
-            "update", host_key_name, host_key_value, property_name=property_name, property_value=property_value, create_host=create_host
+            "update",
+            host_key_name,
+            host_key_value,
+            property_name=property_name,
+            property_value=property_value,
+            create_host=create_host,
         )
 
         # make rest call
-        ret_val, response = self._make_rest_call("dex", FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post")
+        ret_val, response = self._make_rest_call(
+            "dex", FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, (response_code, response_message) = self._validate_dex_transaction(action_result, response)
+        ret_val, (response_code, response_message) = self._validate_dex_transaction(
+            action_result, response
+        )
 
         action_result.add_data(
             {
@@ -655,26 +776,43 @@ class ForescoutCounteractConnector(BaseConnector):
         list_name = param["list_name"]
         values = param.get("values")
 
-        if transaction_type not in {"add_list_values", "delete_list_values", "delete_all_list_values"}:
-            return action_result.set_status(phantom.APP_ERROR, "Parameter 'action' contains an unsupported list operation")
+        if transaction_type not in {
+            "add_list_values",
+            "delete_list_values",
+            "delete_all_list_values",
+        }:
+            return action_result.set_status(
+                phantom.APP_ERROR, "Parameter 'action' contains an unsupported list operation"
+            )
 
         if transaction_type == "delete_all_list_values":
             list_values = []
         else:
             if not values:
-                return RetVal(action_result.set_status(phantom.APP_ERROR, "Please provide values in 'values' action parameter"), None)
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR, "Please provide values in 'values' action parameter"
+                    ),
+                    None,
+                )
             list_values = [item.strip() for item in values.split(",")]
 
         data = self._build_list_transaction(transaction_type, list_name, list_values)
 
         # make rest call
-        ret_val, response = self._make_rest_call("dex", FS_DEX_LIST_ENDPOINT, action_result, data=data, method="post")
+        ret_val, response = self._make_rest_call(
+            "dex", FS_DEX_LIST_ENDPOINT, action_result, data=data, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, (response_code, response_message) = self._validate_dex_transaction(action_result, response)
-        action_result.add_data({"response_code": response_code, "response_message": response_message})
+        ret_val, (response_code, response_message) = self._validate_dex_transaction(
+            action_result, response
+        )
+        action_result.add_data(
+            {"response_code": response_code, "response_message": response_message}
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -751,7 +889,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -783,7 +923,9 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=FS_DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=FS_DEFAULT_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platfrom. Error: " + str(e))

@@ -66,7 +66,9 @@ FS_WEB_POLICIES = "/api/policies"
 
 # Error message constants
 FS_ERR_CODE_MSG = "Error code unavailable"
-FS_ERR_MSG_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+FS_ERR_MSG_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 FS_PARSE_ERR_MSG = "Unable to parse the error message. Please check the asset configuration and|or action parameters"
 
 # validate integer
