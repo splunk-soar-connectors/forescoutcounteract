@@ -25,7 +25,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from forescoutcounteract_consts import *
+import forescoutcounteract_consts as consts
 from forescoutcounteract_validation import (
     is_valid_mac_address,
     parse_xml_without_declarations,
@@ -56,30 +56,30 @@ class ForescoutCounteractConnector(BaseConnector):
         :return: error message
         """
 
-        error_code = FS_ERR_CODE_MSG
-        error_msg = FS_ERR_MSG_UNAVAILABLE
+        error_code = consts.FS_ERR_CODE_MSG
+        error_msg = consts.FS_ERR_MSG_UNAVAILABLE
         try:
             if e.args:
                 if len(e.args) > 1:
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = FS_ERR_CODE_MSG
+                    error_code = consts.FS_ERR_CODE_MSG
                     error_msg = e.args[0]
             else:
-                error_code = FS_ERR_CODE_MSG
-                error_msg = FS_ERR_MSG_UNAVAILABLE
+                error_code = consts.FS_ERR_CODE_MSG
+                error_msg = consts.FS_ERR_MSG_UNAVAILABLE
         except Exception:
             pass
 
         try:
-            if error_code in FS_ERR_CODE_MSG:
+            if error_code in consts.FS_ERR_CODE_MSG:
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except Exception:
             self.debug_print("Error occurred while parsing error message")
-            error_text = FS_PARSE_ERR_MSG
+            error_text = consts.FS_PARSE_ERR_MSG
 
         return error_text
 
@@ -88,23 +88,23 @@ class ForescoutCounteractConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)
+                        phantom.APP_ERROR, consts.ERR_VALID_INT_MSG.format(key)
                     ), None
 
                 parameter = int(parameter)
             except:
                 return action_result.set_status(
-                    phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)
+                    phantom.APP_ERROR, consts.ERR_VALID_INT_MSG.format(key)
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, ERR_NON_NEG_INT_MSG.format(key)
+                    phantom.APP_ERROR, consts.ERR_NON_NEG_INT_MSG.format(key)
                 ), None
 
             if parameter == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, ERR_POSITIVE_INTEGER_MSG.format(key)
+                    phantom.APP_ERROR, consts.ERR_POSITIVE_INTEGER_MSG.format(key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -225,7 +225,7 @@ class ForescoutCounteractConnector(BaseConnector):
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
     def _process_xml_response(self, r, action_result):
-        if len(r.content) > FS_MAX_XML_RESPONSE_BYTES:
+        if len(r.content) > consts.FS_MAX_XML_RESPONSE_BYTES:
             return RetVal(
                 action_result.set_status(
                     phantom.APP_ERROR, "XML response exceeds the maximum allowed size"
@@ -264,7 +264,7 @@ class ForescoutCounteractConnector(BaseConnector):
         # store the r_text in debug data, it will get dumped in the logs if the action fails
         if hasattr(action_result, "add_debug_data"):
             action_result.add_debug_data({"r_status_code": r.status_code})
-            action_result.add_debug_data({"r_text": r.text[:FS_MAX_DEBUG_RESPONSE_CHARS]})
+            action_result.add_debug_data({"r_text": r.text[: consts.FS_MAX_DEBUG_RESPONSE_CHARS]})
             action_result.add_debug_data({"r_headers": r.headers})
 
         # Process each 'Content-Type' of response separately
@@ -315,7 +315,7 @@ class ForescoutCounteractConnector(BaseConnector):
         config = self.get_config()
         self.save_progress("Creating JWT for Web API call")
 
-        url = self._base_url + FS_WEB_LOGIN
+        url = self._base_url + consts.FS_WEB_LOGIN
         header = {"Content-Type": "application/x-www-form-urlencoded"}
         body = {"username": config["web_username"], "password": config["web_password"]}
 
@@ -325,7 +325,7 @@ class ForescoutCounteractConnector(BaseConnector):
                 headers=header,
                 data=body,
                 verify=config.get("verify_server_cert", True),
-                timeout=FS_DEFAULT_TIMEOUT,
+                timeout=consts.FS_DEFAULT_TIMEOUT,
             )
             token = response.text
         except:
@@ -413,7 +413,7 @@ class ForescoutCounteractConnector(BaseConnector):
         )
         if should_bound_response:
             try:
-                content = read_bounded_response_content(r, FS_MAX_XML_RESPONSE_BYTES)
+                content = read_bounded_response_content(r, consts.FS_MAX_XML_RESPONSE_BYTES)
             except ValueError as e:
                 return RetVal(action_result.set_status(phantom.APP_ERROR, str(e)), None)
             except Exception as e:
@@ -447,14 +447,14 @@ class ForescoutCounteractConnector(BaseConnector):
         if dex_credentials:
             # Test connectivity for DEX
             self.save_progress(
-                f"Connecting to endpoint {FS_DEX_HOST_ENDPOINT} to test DEX connectivity"
+                f"Connecting to endpoint {consts.FS_DEX_HOST_ENDPOINT} to test DEX connectivity"
             )
 
             data = self._build_host_transaction("update", "ip", config["device"], create_host=True)
 
             # make rest call
             ret_val, response = self._make_rest_call(
-                "dex", FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post"
+                "dex", consts.FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post"
             )
 
             if phantom.is_fail(ret_val):
@@ -476,11 +476,11 @@ class ForescoutCounteractConnector(BaseConnector):
         if web_credentials:
             # Test connectivity for web
             self.save_progress(
-                f"Connecting to endpoint {FS_WEB_HOSTS} to test Web API connectivity"
+                f"Connecting to endpoint {consts.FS_WEB_HOSTS} to test Web API connectivity"
             )
 
             # make rest call
-            ret_val, response = self._make_rest_call("web", FS_WEB_HOSTS, action_result)
+            ret_val, response = self._make_rest_call("web", consts.FS_WEB_HOSTS, action_result)
 
             if phantom.is_fail(ret_val):
                 self.save_progress("Test Connectivity for web Failed")
@@ -501,7 +501,7 @@ class ForescoutCounteractConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # make rest call
-        ret_val, response = self._make_rest_call("web", FS_WEB_HOSTS, action_result)
+        ret_val, response = self._make_rest_call("web", consts.FS_WEB_HOSTS, action_result)
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -524,7 +524,7 @@ class ForescoutCounteractConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # make rest call
-        ret_val, response = self._make_rest_call("web", FS_WEB_POLICIES, action_result)
+        ret_val, response = self._make_rest_call("web", consts.FS_WEB_POLICIES, action_result)
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -550,20 +550,20 @@ class ForescoutCounteractConnector(BaseConnector):
         host_ip = param.get("host_ip")
         host_mac = param.get("host_mac")
 
-        ret_val, host_id = self._validate_integer(action_result, host_id, HOST_ID_INT_PARAM)
+        ret_val, host_id = self._validate_integer(action_result, host_id, consts.HOST_ID_INT_PARAM)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         if host_id:
-            url = f"{FS_WEB_HOSTS}/{host_id}"
+            url = f"{consts.FS_WEB_HOSTS}/{host_id}"
         elif host_ip:
-            url = f"{FS_WEB_HOSTS}/ip/{quote(host_ip, safe='')}"
+            url = f"{consts.FS_WEB_HOSTS}/ip/{quote(host_ip, safe='')}"
         elif host_mac:
             if not is_valid_mac_address(host_mac):
                 return action_result.set_status(
                     phantom.APP_ERROR, "host_mac must be a valid MAC address"
                 )
-            url = f"{FS_WEB_HOSTS}/mac/{quote(host_mac, safe='')}"
+            url = f"{consts.FS_WEB_HOSTS}/mac/{quote(host_mac, safe='')}"
         else:
             return action_result.set_status(
                 phantom.APP_ERROR,
@@ -628,7 +628,7 @@ class ForescoutCounteractConnector(BaseConnector):
             if prop_val_list:
                 params += "&".join(prop_val_list)
 
-        url = FS_WEB_HOSTS
+        url = consts.FS_WEB_HOSTS
         if rule_id or prop_val:
             url += params
 
@@ -670,7 +670,7 @@ class ForescoutCounteractConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            "dex", FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post"
+            "dex", consts.FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post"
         )
 
         if phantom.is_fail(ret_val):
@@ -736,7 +736,7 @@ class ForescoutCounteractConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            "dex", FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post"
+            "dex", consts.FS_DEX_HOST_ENDPOINT, action_result, data=data, method="post"
         )
 
         if phantom.is_fail(ret_val):
@@ -801,7 +801,7 @@ class ForescoutCounteractConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            "dex", FS_DEX_LIST_ENDPOINT, action_result, data=data, method="post"
+            "dex", consts.FS_DEX_LIST_ENDPOINT, action_result, data=data, method="post"
         )
 
         if phantom.is_fail(ret_val):
@@ -910,7 +910,7 @@ if __name__ == "__main__":
         try:
             print("Accessing the Login page")
             login_url = f"{BaseConnector._get_phantom_base_url()}/login"
-            r = requests.get(login_url, verify=verify, timeout=FS_DEFAULT_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.FS_DEFAULT_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -924,7 +924,11 @@ if __name__ == "__main__":
 
             print("Logging into Platform to get the session id")
             r2 = requests.post(
-                login_url, verify=verify, data=data, headers=headers, timeout=FS_DEFAULT_TIMEOUT
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=consts.FS_DEFAULT_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
