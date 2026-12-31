@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 3.0.1 <br>
 Product Vendor: ForeScout <br>
 Product Name: CounterACT <br>
-Minimum Product Version: 6.1.1
+Minimum Product Version: 7.0.0
 
 This app implements various network access control actions for ForeScout
 
