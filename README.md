@@ -1,7 +1,7 @@
 # ForeScout CounterACT
 
 Publisher: Splunk <br>
-Connector Version: 3.0.1 <br>
+Connector Version: 3.0.2 <br>
 Product Vendor: ForeScout <br>
 Product Name: CounterACT <br>
 Minimum Product Version: 7.0.0
