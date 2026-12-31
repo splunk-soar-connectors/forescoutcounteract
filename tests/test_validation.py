@@ -62,7 +62,7 @@ class ValidationTests(unittest.TestCase):
 
     def test_accepts_plain_xml(self):
         root = parse_xml_without_declarations(b"<response><status>ok</status></response>")
-        self.assertEqual(root.findtext("status"), "ok")
+        assert (root.findtext("status")) == ("ok")
 
     def test_rejects_dtd_in_supported_encodings(self):
         document = '<!DOCTYPE x [<!ENTITY a "expanded">]><x>&a;</x>'
@@ -80,7 +80,7 @@ class ValidationTests(unittest.TestCase):
         response = ChunkedResponse([b"abc", b"def", b"unread"])
         with self.assertRaisesRegex(ValueError, "maximum allowed size"):
             read_bounded_response_content(response, 5)
-        self.assertEqual(response.consumed, 2)
+        assert (response.consumed) == 2
         self.assertTrue(response.closed)
 
 
