@@ -46,7 +46,7 @@ class ValidationTests(unittest.TestCase):
             "0011.22aa.bbcc",
         ):
             with self.subTest(value=value):
-                self.assertTrue(is_valid_mac_address(value))
+                assert is_valid_mac_address(value)
 
     def test_rejects_path_and_non_mac_values(self):
         for value in (
@@ -58,7 +58,7 @@ class ValidationTests(unittest.TestCase):
             "00:11:22:33:44:55/../hosts",
         ):
             with self.subTest(value=value):
-                self.assertFalse(is_valid_mac_address(value))
+                assert not (is_valid_mac_address(value))
 
     def test_accepts_plain_xml(self):
         root = parse_xml_without_declarations(b"<response><status>ok</status></response>")
@@ -74,14 +74,14 @@ class ValidationTests(unittest.TestCase):
     def test_reads_streamed_response_within_limit(self):
         response = ChunkedResponse([b"<x>", b"ok", b"</x>"])
         self.assertEqual(read_bounded_response_content(response, 10), b"<x>ok</x>")
-        self.assertTrue(response.closed)
+        assert response.closed
 
     def test_stops_streamed_response_when_limit_is_exceeded(self):
         response = ChunkedResponse([b"abc", b"def", b"unread"])
         with self.assertRaisesRegex(ValueError, "maximum allowed size"):
             read_bounded_response_content(response, 5)
         assert (response.consumed) == 2
-        self.assertTrue(response.closed)
+        assert response.closed
 
 
 if __name__ == "__main__":
