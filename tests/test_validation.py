@@ -58,7 +58,7 @@ class ValidationTests(unittest.TestCase):
             "00:11:22:33:44:55/../hosts",
         ):
             with self.subTest(value=value):
-                assert not (is_valid_mac_address(value))
+                assert not is_valid_mac_address(value)
 
     def test_accepts_plain_xml(self):
         root = parse_xml_without_declarations(b"<response><status>ok</status></response>")
@@ -73,7 +73,7 @@ class ValidationTests(unittest.TestCase):
 
     def test_reads_streamed_response_within_limit(self):
         response = ChunkedResponse([b"<x>", b"ok", b"</x>"])
-        self.assertEqual(read_bounded_response_content(response, 10), b"<x>ok</x>")
+        assert read_bounded_response_content(response, 10) == b"<x>ok</x>"
         assert response.closed
 
     def test_stops_streamed_response_when_limit_is_exceeded(self):
