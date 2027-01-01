@@ -1,4 +1,4 @@
-# File: forescoutcounteract_view.py
+# This source file is forescoutcounteract_view.py.
 #
 # Copyright (c) 2018-2026 Splunk Inc.
 #
