@@ -92,7 +92,7 @@ class ForescoutCounteractConnector(BaseConnector):
                     ), None
 
                 parameter = int(parameter)
-            except:
+            except BaseException:
                 return action_result.set_status(
                     phantom.APP_ERROR, consts.ERR_VALID_INT_MSG.format(key)
                 ), None
@@ -192,7 +192,7 @@ class ForescoutCounteractConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
@@ -328,7 +328,7 @@ class ForescoutCounteractConnector(BaseConnector):
                 timeout=consts.FS_DEFAULT_TIMEOUT,
             )
             token = response.text
-        except:
+        except BaseException:
             return (phantom.APP_ERROR, "Could not retrieve JWT")
 
         return (phantom.APP_SUCCESS, token)
