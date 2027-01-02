@@ -67,9 +67,11 @@ class ValidationTests(unittest.TestCase):
     def test_rejects_dtd_in_supported_encodings(self):
         document = '<!DOCTYPE x [<!ENTITY a "expanded">]><x>&a;</x>'
         for encoding in ("utf-8", "utf-16", "utf-32"):
-            with self.subTest(encoding=encoding):
-                with self.assertRaises((ValueError, ElementTree.ParseError)):
-                    parse_xml_without_declarations(document.encode(encoding))
+            with (
+                self.subTest(encoding=encoding),
+                self.assertRaises((ValueError, ElementTree.ParseError)),
+            ):
+                parse_xml_without_declarations(document.encode(encoding))
 
     def test_reads_streamed_response_within_limit(self):
         response = ChunkedResponse([b"<x>", b"ok", b"</x>"])
